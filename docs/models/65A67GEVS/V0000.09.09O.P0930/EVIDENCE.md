@@ -17,6 +17,10 @@ guides are marked as such. Payloads and unit identifiers are withheld.
 | `serviceList.json` services = `ipchandler`, `tvinfo`, `hiutils`, `fetcher` (autoStart false) | file read of `.../CHA/services/serviceList.json` | [README](README.md) |
 | Superwatch socket `root:superwatch` `0660`, gid 616; uid 314 in group 616 | probe `fs.statSync('/var/run/superwatch_socket')` → mode `660 uid 0 gid 616`; `process.getgroups()` includes 616; command 85 replied `901:604` | [README](README.md) |
 | Command-55 unquoted injection executes as root | one benign `$(cat /proc/self/status > /tmp/...)` frame; proof file showed `Uid: 0	0	0	0` | [README](README.md) |
-| No persistence created | no dropbear / boot hook / `re_sshd` written; staged FaaS module self-deleted; proof file deleted | [README](README.md) |
+| Root proof non-persistent; Lane 3 persistent (reversible) | no dropbear / boot hook / `re_sshd`; staged FaaS module self-deleted; Lane 3 app.js + cache backed up under `/var/local/alvidaa/backup/` | [README](README.md) |
+| Stock `operationui` bundle matches the `75U7KQ` profile | `md5sum` `CHB/apps/launcher/js/app.js` = `8131f9a4…`; `UhisApp:909`, `0640`, 293025 B (via on-demand root) | [README](README.md) |
+| Lane 3 `free-my-tv-09o` installed | `switch-home-75u7kq.sh install`; new Home renders | [README](README.md) |
+| Prime Video launches; shelf curation works | owner test after install | [README](README.md) |
+| Survives a full power cycle | owner cold power-cycle; native Home returns | [README](README.md) |
 | Volatile debloat applied | one-shot root run: 14 domain pins in `/tmp/hosts`; 11 ad/telemetry IPs + DoH `8.8.8.8/8.8.4.4:443` REJECTed in `OUTPUT`; cleared by reboot | [MODDING](MODDING.md) |
-| Pairing / launcher / native Home | **untested** on this unit | — |
+| Pairing (lane 1) | **untested** on this unit | — |

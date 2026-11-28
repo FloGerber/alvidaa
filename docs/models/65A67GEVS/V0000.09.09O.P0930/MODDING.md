@@ -1,8 +1,9 @@
 # 65A67GEVS / V0000.09.09O.P0930 — modding notes
 
-Launcher and debloat notes for this model + firmware. Root here was a
-**non-persistent command-55 proof** (see [README](README.md)); no boot
-persistence was installed.
+Launcher and debloat notes for this model + firmware. The command-55 root proof
+was non-persistent (see [README](README.md)); **Lane 3 native Home is installed**
+(persistent `app.js` swap, stock bundle + JS cache backed up for rollback). No
+root boot persistence (`dropbear`/`re_sshd`/hook) was installed.
 
 ## Launcher lanes
 
@@ -10,7 +11,11 @@ persistence was installed.
 | --- | --- | --- |
 | 1 — external bridge | pairing (`transport_protocol=3290`, modern profile, 2024 app cert) + a reachable server | **not exercised.** MQTT `:36669` is open and SSDP reports `3290`, so the modern pairing profile is the expected one. |
 | 2 — on-TV bridge | root + a deployed Go bridge on loopback | **not available** (no persistence installed). |
-| 3 — native Home | root + a model-pinned stock bundle hash | **no verified profile.** Do not force `--model 75u7kq`: same firmware pin, different stock bundle/md5. Pin this unit's `/APPS/pkgs/tv.vidaa.app.operationui/CHB/apps/launcher/js/app.js` first. |
+| 3 — native Home | root + a model-pinned stock bundle hash | **installed and verified.** The live `CHB/apps/launcher/js/app.js` is byte-identical to the `75U7KQ` profile (md5 `8131f9a4…`), so `free-my-tv-09o` was applied with `switch-home-75u7kq.sh install`; renders, Prime Video launches, shelf curation works, survives a full power cycle. Stock `app.js` + JS cache backed up under `/var/local/alvidaa/backup/`. |
+
+**Curating the Home:** the native Home shows the full `getCurrentShowApps` list;
+use **Preferences → Manage shelf** (**OK** toggles) to choose the Home row and
+**Reorder shelf** to arrange it. The choice persists across reboots.
 
 The file bridge is open (`fileRead`/`fetchFile` as uid 314), so the
 external-server install workflow ([ALVIDAA-HOME-INSTALL.md](../../../launcher/ALVIDAA-HOME-INSTALL.md))

@@ -1,4 +1,4 @@
-# 65A67GEVS / V0000.09.09O.P0930 — command-55 superwatch root confirmed (MTK9618, EU_A/DEU)
+# 65A67GEVS / V0000.09.09O.P0930 — command-55 root + Lane 3 native Home (MTK9618, EU_A/DEU)
 
 **Status:** Root confirmed on 2026-11-28 on the owner's unit through the same
 superwatch **command 55 `RunIpkRestoreCommand`** unquoted-injection subclass
@@ -8,7 +8,11 @@ pkg-name was evaluated by root `/bin/sh` and wrote the executing shell's own
 `/proc/self/status` (`Uid: 0 0 0 0`) to `/tmp`; the probe read it back and
 deleted it. No shell service, boot hook, `re_sshd` or dropbear was installed.
 Fingerprint, phoenix bus, file bridge and the uid-314 / group-616 superwatch
-socket were verified read-only. Pairing, launcher and native Home were **not**
+socket were verified read-only. **Lane 3 native Home is installed and verified**
+(`free-my-tv-09o`, applied with the `75U7KQ` profile because this unit's stock
+`operationui` bundle is byte-identical, md5 `8131f9a4…`): it renders, Prime
+Video launches, shelf curation works, and it survives a full power cycle. The
+stock bundle and JS cache are backed up for rollback. Pairing (lane 1) was not
 exercised. A volatile ad/telemetry debloat was applied and is cleared by reboot.
 
 > **Applies to `65A67GEVS` (`Hisense_GetModelName` `65A67GEVS_0002`; serial
@@ -20,6 +24,10 @@ exercised. A volatile ad/telemetry debloat was applied and is cleared by reboot.
 > (install ids 53/54); this unit matches the command-55 subclass. The
 > 2025-09-15 build date is inferred from the sibling branch suffix
 > `all-MTK9618_VIDAA_U909_EUAU_Hotfix_MP_20250915`, not read from this unit.
+> The live `tv.vidaa.app.operationui` bundle (`CHB/apps/launcher/js/app.js`,
+> `UhisApp:909`, mode `0640`, 293025 B) is byte-identical to the `75U7KQ`
+> profile, md5 `8131f9a4…`, so the verified `free-my-tv-09o` build applies
+> without a new pin.
 
 > **Contributed by [@FloGerber](https://github.com/FloGerber) (own device, live-verified
 > 2026-11-28).** Payloads and unit identifiers are withheld (see below).
@@ -66,7 +74,12 @@ and an injection** root cause (not the postinst-as-root policy).
 | Superwatch UDS reachable by uid 314 / group 616 | **verified** | `socketStat` `660 uid=0 gid=616`; probe groups include 616; command 85 replied `901:604` | this guide |
 | Command-55 unquoted injection runs as root | **verified** | one benign `$(cat /proc/self/status > /tmp/...)` frame → proof file `Uid: 0 0 0 0` | this guide |
 | Boot persistence | **not installed** | proof-only; no dropbear / boot hook / `re_sshd` created | this guide |
-| Pairing / launcher lane / native Home | **untested** | not exercised on this unit | — |
+| Stock `operationui` bundle matches the `75U7KQ` profile | **verified** | `md5sum` `CHB/apps/launcher/js/app.js` = `8131f9a4…`; `UhisApp:909`, `0640`, 293025 B | this guide |
+| Lane 3 `free-my-tv-09o` installs via `switch-home-75u7kq.sh install` | **verified** | new Home renders; stock `app.js` + JS cache backed up under `/var/local/alvidaa/backup/` | this guide |
+| Prime Video launches from the native Home | **verified** | owner test after install | this guide |
+| Shelf curation (`Manage shelf`) works | **verified** | owner test; chosen apps persist | this guide |
+| Survives a full power cycle | **verified** | owner cold power-cycle; native Home returns | this guide |
+| Pairing / launcher lane (lane 1) | **untested** | not exercised | — |
 
 ## What this guide includes and leaves out
 
@@ -82,25 +95,33 @@ executes it on one unit is not ([DISCLOSURE.md](../../../DISCLOSURE.md)).
 
 ## Teardown
 
-Nothing persistent was created, so a **reboot is a full teardown**:
+The **root proof** was non-persistent: a reboot cleared `/tmp`, the staged
+module self-deleted, and the optional debloat's `iptables`/`/tmp/hosts` entries
+are volatile.
 
-- the command-55 proof wrote only `/tmp` (tmpfs); the probe read and deleted it;
-- the staged FaaS module self-deleted; the fetcher capability is stock;
-- the optional debloat added `iptables OUTPUT` REJECTs and `/tmp/hosts` pins —
-  both volatile, gone after reboot.
+**Lane 3 is persistent.** Revert with the switch script's `rollback` mode
+(`sh switch-home-75u7kq.sh rollback`), or restore
+`/var/local/alvidaa/backup/app.js.stock` over `CHB/apps/launcher/js/app.js`
+(`chown 305:909`, `chmod 0640`), restore the `compiled_js`/`uncompiled_js`
+cache dirs from `/var/local/alvidaa/backup/`, then restart SystemUI or reboot.
 
 **Residual:** the *vendor* defect is unchanged — `superwatch_server` still
-composes shell commands unquoted and the socket is still group 616.
+composes shell commands unquoted and the socket is still group 616. An OTA that
+redeploys the `operationui` package would also replace the native Home.
 
 ## Open items
 
 - Command ids **53/54** (install/uninstall) and **85** were not exercised for a
   persistent chain on this unit; only the read-only 85 and the command-55
   injection were used.
-- Pairing (transport `3290`, modern profile), the launcher and a native Home
-  were not exercised here.
-- The live `tv.vidaa.app.operationui` stock bundle for this exact model was not
-  hashed, so no lane-3 model profile exists for `65A67GEVS` yet.
+- Pairing (transport `3290`, modern profile) and the lane-1 web launcher were
+  not exercised here; the Home is replaced by lane 3.
+- The install reused the `75U7KQ` profile because the stock bundle md5 matches;
+  a dedicated `65a67gevs` entry in `tools/launcher-host/models.json` is a
+  product-lane follow-up (same stock md5, so no behavior change).
+- The `free-my-tv-09o` Home renders the full `getCurrentShowApps` list; only the
+  Home shelf is user-curated (the All-apps screen is unfiltered). A filtering
+  variant is a follow-up.
 - Build date not read from this unit (inferred from a sibling).
 
 ## Cross-reference
@@ -109,5 +130,6 @@ composes shell commands unquoted and the socket is still group 616.
 - Same pin, install-id subclass: [75U7KQ / V0000.09.09O.P0930](../../75U7KQ/V0000.09.09O.P0930/README.md)
 - Same superwatch family: [55E7QTUK / 09.09D.P1001](../../55E7QTUK/V0000.09.09D.P1001/README.md),
   [50U7DSE / 09.62N](../../50U7DSE/V0000.09.62N.Q0923/README.md)
+- Lane 3 variant: [`free-my-tv-09o`](../../../../tools/launcher-host/IMPLEMENTATIONS.md)
 - Method catalogue: [EXPLOITS.md](../../../research/EXPLOITS.md)
 - Publication policy: [DISCLOSURE.md](../../../DISCLOSURE.md)
